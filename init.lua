@@ -17,6 +17,7 @@ require("options")
 require("keymaps")
 require("autocmds")
 require("experimental")
+require("keylog")
 
 ---------------------------------------------------------------------------
 -- Project-local config. Neovim sources .nvim.lua from the cwd at step 7c,
