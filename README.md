@@ -74,6 +74,9 @@ parent — both run, in that order.
 
 ## AI next-edit suggestions
 
+Currently disabled (`cond = false` on the Minuet spec in
+`lua/plugins/completion.lua`; set it to `true` to re-enable).
+
 Minuet Duet previews next-edit suggestions as a diff through your
 OpenAI-compatible gateway. Other Minuet completion modes are disabled:
 
@@ -129,6 +132,19 @@ Restart Neovim to install the plugin and parser, then open a PowerShell file.
 `:lua require("powershell").toggle_term()` toggles the extension terminal;
 `:lua require("powershell").eval()` evaluates the current line.
 The plugin manages its own server, so it is not listed by `:LspSkipped`.
+
+### marimo
+
+[marimo.nvim](https://github.com/hermabr/marimo.nvim) shows any `.py` file
+that is a [marimo](https://marimo.io) notebook as `# +` cells, like a
+jupytext view of an `.ipynb`. ty and ruff run on that cell text, so names
+from other cells keep their types; `:w` writes marimo format back. It needs
+`uv` on `PATH` and pulls marimo into a throwaway env (`uv run --with`), so
+the project doesn't have to depend on marimo.
+
+`]m`/`[m` move between cells and `<leader>mm` toggles the cell view. Nothing
+runs until `<leader>mr`/`<leader>mR` (run cell/all; execution is set to
+lazy), and `<leader>mo` shows a cell's output.
 
 ## Keymaps
 

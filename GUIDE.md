@@ -65,7 +65,7 @@ delve      # Go
 debugpy    # Python  (pip install debugpy)
 ```
 
-**AI next-edit suggestions:**
+**AI next-edit suggestions** (currently disabled, see README):
 
 ```sh
 export AIS_API_KEY=...   # in your shell rc, whatever your gateway key is

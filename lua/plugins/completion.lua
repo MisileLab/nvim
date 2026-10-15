@@ -121,6 +121,9 @@ return {
     -- Upstream only exposes manual prediction, so setup_duet_auto() adds a
     -- debounced automatic trigger without patching the plugin itself.
     "milanglacier/minuet-ai.nvim",
+    -- Disabled for now. cond (not enabled) keeps it installed and in the
+    -- lockfile so :Z clean / :Z sync won't remove it; flip to true to restore.
+    cond = false,
     event = "InsertEnter",
     opts = {
       provider = "openai_compatible",
