@@ -2,6 +2,11 @@
 -- provider connected; it starts or reuses the local server itself. Global
 -- keys live under <leader>o (<leader>oi opens the prompt). Prompt completion
 -- comes from the plugin's in-process LSP, which blink's `lsp` source picks up.
+
+vim.keymap.set('n', '<leader>of', '<cmd>Opencode toggle_focus<cr>', {
+  desc = 'Toggle focus between code and OpenCode',
+})
+
 return {
   "sudo-tee/opencode.nvim",
   dependencies = {
