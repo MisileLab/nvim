@@ -23,7 +23,5 @@ return {
   opts = {
     -- telescope is also installed (octo, platformio) and would win auto-detect
     preferred_picker = "mini.pick",
-    -- read-only teaching agent from ~/.config/opencode/opencode.jsonc
-    default_mode = "tutor",
   },
 }
