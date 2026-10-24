@@ -116,8 +116,8 @@
       "src": "https://github.com/pwntester/octo.nvim"
     },
     "opencode.nvim": {
-      "rev": "f6cda4b9c9d54c8e771c59aec0e37a53e7fc0b60",
-      "src": "https://github.com/sudo-tee/opencode.nvim"
+      "rev": "e7643e9efc878876bb9c68da6cf30c45d6c34e5a",
+      "src": "https://github.com/nickjvandyke/opencode.nvim"
     },
     "plenary.nvim": {
       "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
