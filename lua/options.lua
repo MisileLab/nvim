@@ -7,6 +7,9 @@ o.shellredir = "out+err> %s"
 o.shellpipe = "out+err> %s"
 o.shellquote = ""
 o.shellxquote = ""
+-- Plugins such as rustaceanvim read $SHELL, not 'shell', to decide how to chain
+-- commands (`&&` vs `;`). macOS sets $SHELL to the login shell (zsh), so match it.
+vim.env.SHELL = vim.fn.exepath("nu")
 
 -- Indentation (carried over from your old config)
 o.tabstop = 2
