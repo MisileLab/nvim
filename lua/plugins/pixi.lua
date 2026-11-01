@@ -17,15 +17,26 @@ local function auto_activate(bufnr)
   if vim.fn.executable(python) == 0 then
     return
   end
-  -- Wait past venv-selector's own cached-venv restore (1s) so a manual pick wins.
+  -- Let venv-selector finish its own startup restore first.
   vim.defer_fn(function()
     if not vim.api.nvim_buf_is_valid(bufnr) or bufnr ~= vim.api.nvim_get_current_buf() then
       return
     end
-    local vs = require("venv-selector")
-    if vs.venv() == nil then
-      vs.activate_from_path(python, "anaconda")
+    if vim.b[bufnr].venv_selector_disabled or require("venv-selector.uv2").is_uv_buffer(bufnr) then
+      return
     end
+    local vs = require("venv-selector")
+    local active = vs.venv()
+    if active and vim.startswith(active, root .. "/") then
+      return -- already on one of this workspace's envs
+    end
+    -- A cached pick for this project wins; otherwise use the default env.
+    -- venv() is global, so a leftover env from another workspace doesn't count.
+    require("venv-selector.cached_venv").retrieve(bufnr, function(restored)
+      if not restored then
+        vs.activate_from_path(python, "anaconda")
+      end
+    end)
   end, 1500)
 end
 
