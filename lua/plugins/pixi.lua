@@ -1,43 +1,75 @@
--- Pixi environments for Python. No dedicated pixi plugin exists, but
--- venv-selector's built-in "pixi" search already finds .pixi/envs/*, and
--- activating one points ty/ruff, :terminal, dap and neotest at its python.
+-- Pixi environments for Python.
 --
--- On top of the picker: opening a Python file inside a pixi workspace
--- activates .pixi/envs/default automatically, unless something (a cached
--- pick, uv) already activated an env for it.
-local function auto_activate(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) or vim.bo[bufnr].buftype ~= "" then
-    return
+-- ty gets its environment per workspace when it starts: a root with
+-- pixi.toml uses .pixi/envs/default, set through ty's environment.python
+-- setting. Nothing global changes, so two pixi workspaces each get their own
+-- env, and opening a file never restarts a server.
+--
+-- <leader>v (venv-selector) picks another env for the current workspace.
+-- That needs a ty restart. venv-selector's own restart stops the old client
+-- before starting the new one, and an edit typed in that gap permanently
+-- disconnects the buffer from LSP change tracking (Neovim 0.12 drops its
+-- on_lines callback when no client is attached, but keeps the buffer marked
+-- as attached). So the hook below starts the new client first and stops the
+-- old one after.
+
+---@type table<string, string> workspace root -> python env prefix picked with <leader>v
+local picked = {}
+
+---@param root string
+---@return string|nil
+local function env_for(root)
+  if picked[root] then
+    return picked[root]
   end
-  local root = vim.fs.root(bufnr, { "pixi.toml", "pixi.lock" })
-  if not root then
-    return
+  local prefix = root .. "/.pixi/envs/default"
+  if vim.fn.executable(prefix .. "/bin/python") == 1 then
+    return prefix
   end
-  local python = root .. "/.pixi/envs/default/bin/python"
-  if vim.fn.executable(python) == 0 then
-    return
-  end
-  -- Let venv-selector finish its own startup restore first.
-  vim.defer_fn(function()
-    if not vim.api.nvim_buf_is_valid(bufnr) or bufnr ~= vim.api.nvim_get_current_buf() then
-      return
+end
+
+vim.lsp.config("ty", {
+  root_markers = { "pixi.toml", "ty.toml", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" },
+  settings = { ty = {} },
+  before_init = function(_, config)
+    local prefix = config.root_dir and env_for(config.root_dir)
+    if prefix then
+      -- Mutate in place: the client's settings table is this same table.
+      local ty = config.settings.ty
+      ty.configuration = vim.tbl_deep_extend("force", ty.configuration or {}, {
+        environment = { python = prefix },
+      })
     end
-    if vim.b[bufnr].venv_selector_disabled or require("venv-selector.uv2").is_uv_buffer(bufnr) then
-      return
-    end
-    local vs = require("venv-selector")
-    local active = vs.venv()
-    if active and vim.startswith(active, root .. "/") then
-      return -- already on one of this workspace's envs
-    end
-    -- A cached pick for this project wins; otherwise use the default env.
-    -- venv() is global, so a leftover env from another workspace doesn't count.
-    require("venv-selector.cached_venv").retrieve(bufnr, function(restored)
-      if not restored then
-        vs.activate_from_path(python, "anaconda")
+  end,
+})
+
+---@param venv_python string|nil  nil means deactivate
+---@param bufnr integer|nil
+local function restart_ty(venv_python, _, bufnr)
+  bufnr = (bufnr and bufnr ~= 0) and bufnr or vim.api.nvim_get_current_buf()
+  for _, old in ipairs(vim.lsp.get_clients({ bufnr = bufnr, name = "ty" })) do
+    local root = old.root_dir
+    if root then
+      picked[root] = venv_python and vim.fn.fnamemodify(venv_python, ":h:h") or nil
+      local bufs = vim.tbl_keys(old.attached_buffers)
+      local cfg = vim.lsp.config.ty
+      cfg.root_dir = root
+      cfg.settings = { ty = {} }
+      local new_id = vim.lsp.start(cfg, {
+        bufnr = bufs[1],
+        reuse_client = function()
+          return false
+        end,
+      })
+      if new_id then
+        for i = 2, #bufs do
+          vim.lsp.buf_attach_client(bufs[i], new_id)
+        end
+        old:stop()
       end
-    end)
-  end, 1500)
+    end
+  end
+  return 1
 end
 
 return {
@@ -49,20 +81,7 @@ return {
       picker = "mini-pick",
       notify_user_on_venv_activation = true,
     },
+    -- Replaces venv-selector's default stop-then-start LSP restart.
+    hooks = { restart_ty },
   },
-  config = function(_, opts)
-    require("venv-selector").setup(opts)
-
-    vim.api.nvim_create_autocmd("FileType", {
-      group = vim.api.nvim_create_augroup("PixiAutoActivate", { clear = true }),
-      pattern = "python",
-      callback = function(args)
-        auto_activate(args.buf)
-      end,
-    })
-    -- The plugin loads on the first python FileType, after that event fired.
-    if vim.bo.filetype == "python" then
-      auto_activate(vim.api.nvim_get_current_buf())
-    end
-  end,
 }
