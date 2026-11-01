@@ -28,6 +28,37 @@ local function env_for(root)
   end
 end
 
+-- :terminal, dap and neotest read Neovim's own environment, so entering a
+-- Python buffer in a pixi workspace also points CONDA_PREFIX and PATH at its
+-- env. This restarts nothing; ty already got the same env through settings.
+local active_bin
+local function apply_env(bufnr)
+  local root = vim.fs.root(bufnr, { "pixi.toml", "pixi.lock" })
+  if not root or picked[root] then
+    return -- no pixi workspace, or venv-selector owns the env after a pick
+  end
+  local prefix = env_for(root)
+  if not prefix or vim.env.CONDA_PREFIX == prefix then
+    return
+  end
+  local path = vim.env.PATH or ""
+  if active_bin then
+    path = path:gsub(vim.pesc(active_bin .. ":"), "", 1)
+  end
+  active_bin = prefix .. "/bin"
+  vim.env.PATH = active_bin .. ":" .. path
+  vim.env.CONDA_PREFIX = prefix
+end
+
+vim.api.nvim_create_autocmd({ "FileType", "BufEnter" }, {
+  group = vim.api.nvim_create_augroup("PixiEnv", { clear = true }),
+  callback = function(args)
+    if vim.bo[args.buf].filetype == "python" and vim.bo[args.buf].buftype == "" then
+      apply_env(args.buf)
+    end
+  end,
+})
+
 vim.lsp.config("ty", {
   root_markers = { "pixi.toml", "ty.toml", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" },
   settings = { ty = {} },
