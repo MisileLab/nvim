@@ -36,6 +36,9 @@ return {
     require("mini.misc").setup()
 
     require("mini.pick").setup({ window = { config = { border = "rounded" } } })
+    -- Every vim.ui.select (Lindverne's /resume and model lists, LSP code
+    -- actions, ...) in mini.pick instead of the numbered cmdline list.
+    vim.ui.select = MiniPick.ui_select
     require("mini.files").setup({ windows = { preview = true, width_preview = 60 } })
 
     local clue = require("mini.clue")
@@ -68,6 +71,8 @@ return {
         { mode = "n", keys = "<Leader>p", desc = "+project" },
         { mode = "n", keys = "<Leader>g", desc = "+git/github" },
         { mode = "n", keys = "<Leader>w", desc = "+window" },
+        { mode = "n", keys = "<Leader>l", desc = "+lindverne" },
+        { mode = "x", keys = "<Leader>l", desc = "+lindverne" },
       },
       window = { config = { border = "rounded" } },
     })

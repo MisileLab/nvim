@@ -186,6 +186,9 @@ return {
       appearance = { nerd_font_variant = "mono" },
       sources = {
         default = { "lsp", "path", "snippets", "buffer" },
+        -- Lindverne's prompt (pi.nvim): @file mentions and /commands only.
+        per_filetype = { ["pi-chat-prompt"] = { "pi" } },
+        providers = { pi = { name = "Pi", module = "pi.completion.blink" } },
       },
       completion = {
         accept = { auto_brackets = { enabled = true } },
