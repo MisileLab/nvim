@@ -10,6 +10,7 @@ local map = vim.keymap.set
 --   visual mode  an / in    grow / shrink treesitter node selection
 --                ]n / [n    next / previous sibling node
 --   gx                      follow a link, incl. LSP documentLink
+--   ⌘-click (Neovide)       open the link under the mouse; see lua/neovide.lua
 -- If treesitter isn't active, an/in fall back to LSP selectionRange.
 
 -- <Esc> is owned by multicursor.nvim (clears cursors, else nohlsearch).

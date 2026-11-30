@@ -13,10 +13,13 @@
 --   <leader>lt  session tree (also /tree)      <leader>lu  undo last message (/undo)
 --   <leader>lA  advisor settings (/advisor)    /fork  new session from a message
 -- Tree, native dialogs and advisor rendering: lua/lindverne/.
--- In the chat: <C-q> hide, <M-c> abort, <C-o> expand/collapse blocks,
---   prompt: <S-Up>/<S-Down> history/attachments, scroll history with
---   <M-k>/<M-j> (2 lines), <M-u>/<M-d> (15 lines), <M-g> bottom,
---   <M-r> start of the latest reply,
+--   ⌘L          chat ↔ code: from the chat back to the last code window,
+--               from code to the prompt (opens the chat if hidden)
+-- In the chat: <C-q> hide, <M-c> or <C-c> abort, <C-o> expand/collapse blocks,
+--   prompt and history: scroll history with <M-k>/<M-j> (6 lines),
+--   <M-u>/<M-d> (15 lines), <M-g> bottom, <M-r> start of the latest reply
+--   (the prompt's status line shows Alt-j/k and Cmd-L while idle),
+--   prompt: <S-Up>/<S-Down> history/attachments,
 --   <M-m>/<M-M> model, <M-t>/<M-T> thinking, <M-n> new session.
 
 -- Through an interactive login zsh: Neovide started from the Dock has neither
@@ -70,11 +73,25 @@ local function chat_keymaps(pi)
       map(ev.buf, "<C-o>", pi.toggle_history_blocks)
     end,
   })
+  -- Scroll history from the prompt or the history itself. Not
+  -- <C-Up>/<C-Down>: macOS gives those to Mission Control. Left Option is
+  -- Meta in Neovide. 6 lines a step: at 2, the key log showed <M-k>/<M-j>
+  -- held in runs of 6-8 and <M-u>/<M-d> never used.
+  local function scroll_keys(buf)
+    map(buf, "<M-k>", function() pi.scroll_chat_history("up", 6) end)
+    map(buf, "<M-j>", function() pi.scroll_chat_history("down", 6) end)
+    map(buf, "<M-u>", function() pi.scroll_chat_history("up") end)
+    map(buf, "<M-d>", function() pi.scroll_chat_history("down") end)
+    map(buf, "<M-g>", pi.scroll_chat_history_to_bottom)
+    map(buf, "<M-r>", pi.scroll_chat_history_to_first_agent_response)
+  end
+
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
     pattern = "pi-chat-history",
     callback = function(ev)
       map(ev.buf, "<S-Down>", pi.focus_chat_prompt)
+      scroll_keys(ev.buf)
     end,
   })
   vim.api.nvim_create_autocmd("FileType", {
@@ -83,14 +100,7 @@ local function chat_keymaps(pi)
     callback = function(ev)
       map(ev.buf, "<S-Up>", pi.focus_chat_history)
       map(ev.buf, "<S-Down>", pi.focus_chat_attachments)
-      -- Scroll history without leaving the prompt. Not <C-Up>/<C-Down>:
-      -- macOS gives those to Mission Control. Left Option is Meta in Neovide.
-      map(ev.buf, "<M-k>", function() pi.scroll_chat_history("up", 2) end)
-      map(ev.buf, "<M-j>", function() pi.scroll_chat_history("down", 2) end)
-      map(ev.buf, "<M-u>", function() pi.scroll_chat_history("up") end)
-      map(ev.buf, "<M-d>", function() pi.scroll_chat_history("down") end)
-      map(ev.buf, "<M-g>", pi.scroll_chat_history_to_bottom)
-      map(ev.buf, "<M-r>", pi.scroll_chat_history_to_first_agent_response)
+      scroll_keys(ev.buf)
       map(ev.buf, "<M-m>", pi.cycle_model)
       map(ev.buf, "<M-M>", pi.select_model)
       map(ev.buf, "<M-t>", pi.cycle_thinking_level)
@@ -105,6 +115,70 @@ local function chat_keymaps(pi)
       map(ev.buf, "<S-Up>", pi.focus_chat_prompt)
     end,
   })
+end
+
+-- The prompt's status line is pi.nvim's hint line. Its `controls` item shows
+-- "/ commands · @ files" while idle, which the chat's welcome text already
+-- says; show the reading keys there instead. While Lindverne works, the same
+-- hints as pi.nvim's `controls` (builtin.controls in
+-- lua/pi/ui/chat/statusline.lua, not exported, so copied; re-check on update).
+-- Plain "Alt-"/"Cmd-" like pi's own "Alt-Enter": ⌥/⌘ come from the fallback
+-- font. A separate item doesn't fit: the panel is 80 columns and the model
+-- name would be cut.
+local function key_hint(...)
+  local chunks = {}
+  for i, pair in ipairs({ ... }) do
+    chunks[#chunks + 1] = { pair[1], "PiStatusLineKey" }
+    chunks[#chunks + 1] = { " " .. pair[2] .. (i < select("#", ...) and " · " or ""), "PiStatusLine" }
+  end
+  return chunks
+end
+
+local function controls_with_keys(state)
+  if state.can_steer then
+    return key_hint({ "Enter", "steer" }, { "Alt-Enter", "queue" }, { "Ctrl-C", "abort" })
+  elseif state.activity then
+    return key_hint({ "Ctrl-C", "abort" })
+  end
+  return key_hint({ "Alt-j/k", "scroll" }, { "Cmd-L", "code" })
+end
+
+-- ⌘L: chat ↔ code. pi.nvim ships focus functions but no toggle, and
+-- <C-w>p doesn't work from the prompt's Insert mode (<C-w> deletes a word
+-- there). The last code window is kept per tab, since each tab has its own
+-- chat.
+local chat_fts = { ["pi-chat-history"] = true, ["pi-chat-prompt"] = true, ["pi-chat-attachments"] = true }
+
+local function is_code_win(win)
+  return vim.api.nvim_win_is_valid(win)
+    and vim.api.nvim_win_get_config(win).relative == ""
+    and not chat_fts[vim.bo[vim.api.nvim_win_get_buf(win)].filetype]
+end
+
+local function chat_code_toggle(pi)
+  local cur = vim.api.nvim_get_current_win()
+  if not chat_fts[vim.bo.filetype] then
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "pi-chat-prompt" then
+        return pi.focus_chat_prompt()
+      end
+    end
+    return vim.cmd("Pi layout=side") -- hidden or not started: open it
+  end
+  local target = vim.t.lindverne_code_win
+  if not (target and is_code_win(target)) then
+    target = nil
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if win ~= cur and is_code_win(win) then
+        target = win
+        break
+      end
+    end
+  end
+  if target then
+    vim.cmd("stopinsert")
+    vim.api.nvim_set_current_win(target)
+  end
 end
 
 return {
@@ -128,12 +202,28 @@ return {
         { match = "codex/gpt-6-luna", exact = true },
       },
       panels = { history = { title = "Lindverne" } },
+      statusline = {
+        layout = {
+          left = { "queue", "  ", "context", "  ", "attention" },
+          right = { controls_with_keys, "   ", "model", "   ", "thinking" },
+        },
+      },
     }))
     lindverne.install()
     guard_quiz_renderer()
     chat_keymaps(pi)
 
     local map = vim.keymap.set
+    vim.api.nvim_create_autocmd("WinLeave", {
+      group = vim.api.nvim_create_augroup("lindverne-code-win", { clear = true }),
+      callback = function()
+        local win = vim.api.nvim_get_current_win()
+        if is_code_win(win) then
+          vim.t.lindverne_code_win = win
+        end
+      end,
+    })
+    map({ "n", "i", "v" }, "<D-l>", function() chat_code_toggle(pi) end, { desc = "Lindverne: chat ↔ code" })
     map({ "n", "v" }, "<leader>ll", "<Cmd>Pi layout=side<CR>", { desc = "Lindverne: open / hide chat" })
     map({ "n", "v" }, "<leader>lF", "<Cmd>Pi layout=float<CR>", { desc = "Lindverne: chat in a float" })
     map({ "n", "v" }, "<leader>lc", "<Cmd>PiContinue<CR>", { desc = "Lindverne: continue last session" })
