@@ -15,10 +15,12 @@
 -- Tree, native dialogs and advisor rendering: lua/lindverne/.
 --   ⌘L          chat ↔ code: from the chat back to the last code window,
 --               from code to the prompt (opens the chat if hidden)
+--   ⌘J/⌘K       scroll the chat history from any window (6 lines)
 -- In the chat: <C-q> hide, <M-c> or <C-c> abort, <C-o> expand/collapse blocks,
 --   prompt and history: scroll history with <M-k>/<M-j> (6 lines),
 --   <M-u>/<M-d> (15 lines), <M-g> bottom, <M-r> start of the latest reply
---   (the prompt's status line shows Alt-j/k and Cmd-L while idle),
+--   (the prompt's status line shows Alt-j/k and Cmd-L while idle, the
+--   history's title lists the scroll keys),
 --   prompt: <S-Up>/<S-Down> history/attachments,
 --   <M-m>/<M-M> model, <M-t>/<M-T> thinking, <M-n> new session.
 
@@ -201,7 +203,9 @@ return {
         { match = "codex/gpt-6.1-sol", exact = true },
         { match = "codex/gpt-6-luna", exact = true },
       },
-      panels = { history = { title = "Lindverne" } },
+      -- The title lists the scroll keys: the key log showed <M-u>/<M-d>,
+      -- <M-r> and <M-g> never pressed and <M-k> held in runs up to 43.
+      panels = { history = { title = "Lindverne  ⌥K/J ⌥U/D ⌥R reply ⌥G end · ⌘J/K from code" } },
       statusline = {
         layout = {
           left = { "queue", "  ", "context", "  ", "attention" },
@@ -224,6 +228,11 @@ return {
       end,
     })
     map({ "n", "i", "v" }, "<D-l>", function() chat_code_toggle(pi) end, { desc = "Lindverne: chat ↔ code" })
+    -- Scroll the chat without leaving code: the key log showed <M-j>/<M-k>
+    -- (mini.move in code) held right after an unbound ⌘J. pi.nvim scrolls
+    -- the history window itself (nvim_win_call), so this works from anywhere.
+    map({ "n", "i", "v" }, "<D-j>", function() pi.scroll_chat_history("down", 6) end, { desc = "Lindverne: scroll chat down" })
+    map({ "n", "i", "v" }, "<D-k>", function() pi.scroll_chat_history("up", 6) end, { desc = "Lindverne: scroll chat up" })
     map({ "n", "v" }, "<leader>ll", "<Cmd>Pi layout=side<CR>", { desc = "Lindverne: open / hide chat" })
     map({ "n", "v" }, "<leader>lF", "<Cmd>Pi layout=float<CR>", { desc = "Lindverne: chat in a float" })
     map({ "n", "v" }, "<leader>lc", "<Cmd>PiContinue<CR>", { desc = "Lindverne: continue last session" })

@@ -2,8 +2,10 @@
 --
 -- select   The question (Markdown, highlighted) above numbered choices.
 --          j/k or arrows move, 1-9 pick at once, <CR> picks, / fuzzy-filters
---          the choices in mini.pick, q / <Esc> cancels. Long lists open in
---          mini.pick directly.
+--          the choices in mini.pick. Cancelling takes q / <Esc> twice (the
+--          first press only arms it for 2 s). h, or moving to another window,
+--          hides the question without answering it; <leader>lq shows it again.
+--          Long lists open in mini.pick directly.
 -- input    One line. A long or multi-line question gets its own pane above
 --          the field; the extension's placeholder shows as a grey hint
 --          instead of text you'd have to delete first.
@@ -173,7 +175,8 @@ function M.select(opts, callback)
   local height = math.min(wrapped_height(lines, width), math.floor(rows * 0.8))
   local was_insert = is_insert()
   vim.cmd("stopinsert")
-  local hint = (" ⏎ choose%s  / filter  q cancel "):format(#options > 1 and "  1-9 pick" or "")
+  local prev_win = vim.api.nvim_get_current_win()
+  local hint = (" ⏎ choose%s  / filter  h hide  q q cancel "):format(#options > 1 and "  1-9 pick" or "")
   local win = float(buf, {
     row = math.floor((rows - height) / 2),
     col = math.floor((cols - width) / 2),
@@ -206,11 +209,45 @@ function M.select(opts, callback)
     pcall(vim.api.nvim_win_set_cursor, win, { first + selected - 1, 0 })
   end
 
+  -- Cancelling takes q / <Esc> / <C-c> twice; the first press only arms it.
+  local armed, arm_timer = false, nil
+  local function disarm()
+    armed = false
+    stop_timeout(arm_timer)
+    arm_timer = nil
+    if vim.api.nvim_win_is_valid(win) then
+      vim.api.nvim_win_set_config(win, { footer = hint, footer_pos = "center" })
+    end
+  end
+
   local function close()
     stop_timeout(timer)
+    stop_timeout(arm_timer)
+    if M.active and M.active.win == win then
+      M.active = nil
+    end
     if vim.api.nvim_win_is_valid(win) then
       vim.api.nvim_win_close(win, true)
     end
+  end
+
+  -- Hiding keeps the question pending: Pi still waits for an answer.
+  local hidden = false
+  local function hide()
+    if done or hidden or not vim.api.nvim_win_is_valid(win) then
+      return
+    end
+    hidden = true
+    disarm()
+    if vim.api.nvim_get_current_win() == win then
+      if vim.api.nvim_win_is_valid(prev_win) then
+        vim.api.nvim_set_current_win(prev_win)
+      else
+        vim.cmd("wincmd p")
+      end
+    end
+    vim.api.nvim_win_set_config(win, { hide = true })
+    vim.notify("Question hidden, still waiting for your answer: <leader>lq shows it", vim.log.levels.INFO)
   end
 
   local function finish(choice, fn)
@@ -260,8 +297,15 @@ function M.select(opts, callback)
     finish(options[selected], callback)
   end)
   map({ "q", "<Esc>", "<C-c>" }, function()
-    finish(nil, callback)
+    if armed then
+      finish(nil, callback)
+      return
+    end
+    armed = true
+    vim.api.nvim_win_set_config(win, { footer = " press q / Esc again to cancel   h hide ", footer_pos = "center" })
+    arm_timer = start_timeout(2000, disarm)
   end)
+  map("h", hide)
   for i = 1, math.min(9, #options) do
     map(tostring(i), function()
       finish(options[i], callback)
@@ -294,13 +338,26 @@ function M.select(opts, callback)
       end
     end,
   })
+  -- Leaving the window (e.g. to read the chat) hides the question instead of cancelling it.
   vim.api.nvim_create_autocmd("BufLeave", {
     buffer = buf,
-    once = true,
     callback = function()
-      finish(nil, callback)
+      vim.schedule(hide)
     end,
   })
+  M.active = {
+    win = win,
+    show = function()
+      if done or not vim.api.nvim_win_is_valid(win) then
+        return
+      end
+      hidden = false
+      vim.api.nvim_win_set_config(win, { hide = false })
+      vim.api.nvim_set_current_win(win)
+      vim.cmd("stopinsert")
+      show()
+    end,
+  }
   show()
 
   return function()
@@ -308,6 +365,15 @@ function M.select(opts, callback)
       done = true
       close()
     end
+  end
+end
+
+--- Bring back a question hidden with `h` or by leaving its window.
+function M.show_hidden()
+  if M.active then
+    M.active.show()
+  else
+    vim.notify("No pending question", vim.log.levels.INFO)
   end
 end
 
@@ -561,6 +627,7 @@ end
 
 function M.install(bridge)
   bridge.on_event(M.remember)
+  vim.keymap.set("n", "<leader>lq", M.show_hidden, { desc = "Lindverne: show hidden question" })
   local Dialog = require("pi.ui.dialog")
   local input = Dialog.input
   Dialog.select = M.select

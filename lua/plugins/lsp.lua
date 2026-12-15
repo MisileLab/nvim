@@ -68,6 +68,34 @@ return {
 
       vim.lsp.enable(enabled)
 
+      -- Neovim 0.12 clears a detaching client's pull diagnostics only when no
+      -- other pull client is left on the buffer. After `:lsp restart` the new
+      -- client is already attached, so the dead one's errors stay on screen.
+      -- Clear the detaching client's namespaces (push "nvim.lsp.<name>.<id>"
+      -- and pull "nvim.lsp.<name>.<id>.<identifier>") for that buffer.
+      -- Scheduled so a reply already in flight lands first and is cleared too.
+      vim.api.nvim_create_autocmd("LspDetach", {
+        group = vim.api.nvim_create_augroup("LspDetachDiagnostics", { clear = true }),
+        callback = function(args)
+          local client = vim.lsp.get_client_by_id(args.data.client_id)
+          if not client then
+            return
+          end
+          local prefix = ("nvim.lsp.%s.%d"):format(client.name, client.id)
+          local buf = args.buf
+          vim.schedule(function()
+            if not vim.api.nvim_buf_is_valid(buf) then
+              return
+            end
+            for ns, meta in pairs(vim.diagnostic.get_namespaces()) do
+              if meta.name == prefix or vim.startswith(meta.name, prefix .. ".") then
+                vim.diagnostic.reset(ns, buf)
+              end
+            end
+          end)
+        end,
+      })
+
       vim.api.nvim_create_user_command("LspSkipped", function()
         if #skipped == 0 then
           vim.notify("All configured servers found on PATH")

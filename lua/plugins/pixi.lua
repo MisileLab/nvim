@@ -54,15 +54,9 @@ local function respawn_ty(old)
     for i = 2, #bufs do
       vim.lsp.buf_attach_client(bufs[i], new_id)
     end
+    -- Its leftover diagnostics are cleared by the LspDetach autocmd in
+    -- lua/plugins/lsp.lua.
     old:stop()
-    -- Neovim 0.12 keeps a stopped client's pull diagnostics (namespace
-    -- "nvim.lsp.ty.<id>.<identifier>"), so stale errors would stay on screen.
-    local prefix = "nvim.lsp.ty." .. old.id
-    for ns, meta in pairs(vim.diagnostic.get_namespaces()) do
-      if meta.name == prefix or vim.startswith(meta.name, prefix .. ".") then
-        vim.diagnostic.reset(ns)
-      end
-    end
   else
     replacing[old.id] = nil
   end

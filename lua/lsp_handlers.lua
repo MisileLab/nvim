@@ -42,6 +42,9 @@ function M.attach(buf)
   map("gri", goto_with_qf(vim.lsp.buf.implementation), "Implementations -> quickfix")
   map("grt", goto_with_qf(vim.lsp.buf.type_definition), "Type definitions -> quickfix")
   map("gd", goto_with_qf(vim.lsp.buf.definition), "Definitions -> quickfix")
+  -- No core default for this one. The built-in already fills and opens the
+  -- quickfix list (it takes no on_list), so call it directly.
+  map("grc", vim.lsp.buf.incoming_calls, "Incoming calls (callers) -> quickfix")
 
   -- fastaction replaces the numbered code-action menu with single keypresses
   if pcall(require, "fastaction") then

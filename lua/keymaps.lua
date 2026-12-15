@@ -5,6 +5,8 @@ local map = vim.keymap.set
 --   grr  references     gri  implementation  grt  type definition
 --   gO   document symbols            <C-s>  signature help (insert)
 -- See :h lsp-defaults
+-- Added in lua/lsp_handlers.lua: gd definition, grc incoming calls (callers).
+-- <C-o> jumps back after any of these, <C-i> forward again.
 
 -- Also NOT defined here, because 0.12 gives them to you in core:
 --   visual mode  an / in    grow / shrink treesitter node selection

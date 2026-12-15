@@ -69,7 +69,9 @@ o.foldtext = ""
 o.laststatus = 3 -- single global statusline
 
 vim.diagnostic.config({
-  virtual_text = { current_line = true },
+  -- Full message under the cursor line: the key log (2026-12-06) showed the
+  -- cut-off virtual_text sent you to <leader>cd 34 times to read it.
+  virtual_lines = { current_line = true },
   severity_sort = true,
   update_in_insert = true,
   float = { border = "rounded", source = true },
