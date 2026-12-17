@@ -10,6 +10,7 @@ return {
       native_lsp = { enabled = true, underlines = { errors = { "undercurl" } } },
       treesitter = true,
       rainbow_delimiters = true,
+      colorful_winsep = { enabled = true, color = "mauve" },
       flash = true,
       grug_far = true,
       neogit = true,
@@ -48,6 +49,18 @@ return {
         MiniIndentscopeSymbol = { fg = C.mauve },
         FloatBorder = { fg = C.lavender, bg = C.mantle },
         FloatTitle = { fg = C.mauve, bg = C.mantle, bold = true },
+
+        -- moody.nvim reads each mode's color from these foregrounds.
+        -- No red here: red means "a macro is recording" (lua/recording.lua).
+        NormalMoody = { fg = C.blue },
+        InsertMoody = { fg = C.green },
+        VisualMoody = { fg = C.mauve },
+        CommandMoody = { fg = C.peach },
+        OperatorMoody = { fg = C.yellow },
+        ReplaceMoody = { fg = C.maroon },
+        SelectMoody = { fg = C.pink },
+        TerminalMoody = { fg = C.teal },
+        TerminalNormalMoody = { fg = C.sky },
       }
     end,
   },
