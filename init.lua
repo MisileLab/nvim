@@ -16,6 +16,7 @@ vim.g.maplocalleader = "\\"
 require("options")
 require("keymaps")
 require("autocmds")
+require("recording")
 require("experimental")
 require("keylog")
 require("neovide")
