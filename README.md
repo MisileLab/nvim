@@ -155,6 +155,7 @@ Leader is `<Space>`; `mini.clue` shows the rest as you type.
 | `<leader>ff` / `fg` / `fb` | files / grep / buffers |
 | `<leader>e` | file explorer |
 | `<leader>bn` / `bp` / `bd` | next / previous / delete buffer |
+| `<leader>bt` / `br` / `bf` / `bs` | Baekjoon panel / run samples / fuzz / submit page (`lua/boj.lua`) |
 | `<leader>wh` / `wv` | split horizontally / vertically |
 | `<leader>we` / `wc` | equalize / close windows |
 | `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | focus window left / down / up / right |

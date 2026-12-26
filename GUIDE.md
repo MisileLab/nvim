@@ -62,7 +62,7 @@ stylua  oxfmt  oxlint  shfmt  shellcheck  hadolint  markdownlint-cli2
 ```
 codelldb   # C, C++, Zig, Rust
 delve      # Go
-debugpy    # Python  (pip install debugpy)
+debugpy    # Python  (uv tool install debugpy)
 ```
 
 **AI next-edit suggestions** (currently disabled, see README):

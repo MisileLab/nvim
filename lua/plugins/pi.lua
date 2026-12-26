@@ -191,17 +191,12 @@ return {
     local lindverne = require("lindverne")
     pi.setup(vim.tbl_extend("force", lindverne.setup_options(), {
       process = { cmd = cmd },
-      -- Lindverne's model scope (settings.json enabledModels), for cycling.
-      -- Use the gateway ids (family/model, as in ~/.pi/agent/model-list.json):
-      -- pi.nvim matches on the model id alone, and a bare "claude-opus-5-5"
-      -- picks Pi's built-in `anthropic` provider, which bypasses OmniRoute and
-      -- fails with 401 "invalid x-api-key".
+      -- Lindverne's model scope (direct providers, matches ~/.pi/agent/settings.json).
       models = {
-        { match = "claude/claude-fable-5-2", exact = true },
-        { match = "claude/claude-opus-5-5", exact = true },
-        { match = "claude/claude-sonnet-5-5", exact = true },
-        { match = "codex/gpt-6.1-sol", exact = true },
-        { match = "codex/gpt-6-luna", exact = true },
+        { match = "deepseek-v4.1-flash", exact = true },
+        { match = "deepseek-v4.1-flash-fast", exact = true },
+        { match = "muse-ember-1.1", exact = true },
+        { match = "meta/muse-ember-1.1", exact = true },
       },
       -- The title lists the scroll keys: the key log showed <M-u>/<M-d>,
       -- <M-r> and <M-g> never pressed and <M-k> held in runs up to 43.

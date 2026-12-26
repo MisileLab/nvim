@@ -1,7 +1,7 @@
 {
   "plugins": {
     "SchemaStore.nvim": {
-      "rev": "064cb654c6b7557de0a93f0c9a19a73ec6c0c97d",
+      "rev": "eb6efc4aadfc276e3f0bcef5fec1f8ddacc91b4d",
       "src": "https://github.com/b0o/SchemaStore.nvim"
     },
     "blink.cmp": {
@@ -10,15 +10,19 @@
       "version": "1.0.0 - 2.0.0"
     },
     "catppuccin": {
-      "rev": "edefef779ab08ce1a4a404713e3012b0d202bd35",
+      "rev": "0fc09c2756ba025daca0ade5134665cadd78c5c9",
       "src": "https://github.com/catppuccin/nvim"
+    },
+    "colorful-winsep.nvim": {
+      "rev": "7a8664fb8e91bd3435b3128c18dc814b3ddb11f5",
+      "src": "https://github.com/nvim-zh/colorful-winsep.nvim"
     },
     "conform.nvim": {
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim"
     },
     "cord.nvim": {
-      "rev": "85f295e43550bc968b66d95d8bfd6e12bb17df08",
+      "rev": "f76c0b5673ce4ef32bf8ca52974ae7f3a98b6948",
       "src": "https://github.com/vyfor/cord.nvim"
     },
     "dial.nvim": {
@@ -34,7 +38,7 @@
       "src": "https://github.com/folke/flash.nvim"
     },
     "grug-far.nvim": {
-      "rev": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e",
+      "rev": "2ae674a4e8decb5f5eee099d573fa551e8761f6b",
       "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
     "hardtime.nvim": {
@@ -46,7 +50,7 @@
       "src": "https://github.com/keaising/im-select.nvim"
     },
     "lazydev.nvim": {
-      "rev": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
+      "rev": "0583847fc59842925555f133113fe920dbce07c8",
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "marimo.nvim": {
@@ -54,12 +58,16 @@
       "src": "https://github.com/hermabr/marimo.nvim"
     },
     "mini.nvim": {
-      "rev": "5de9ae29a88d8ef668b70752aefa31af37dbc281",
+      "rev": "017e1379c5a2670f4556de5354c2b8598976cb5e",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "minuet-ai.nvim": {
-      "rev": "cf9364bf6ad6168d21227d15ca2d6dd578895eec",
+      "rev": "c54445d81c9f92dbac2539325c98e014e9603b21",
       "src": "https://github.com/milanglacier/minuet-ai.nvim"
+    },
+    "moody.nvim": {
+      "rev": "2d82cdaac7d853f1ab9ea6d740a4a3bb3999e08b",
+      "src": "https://github.com/svampkorg/moody.nvim"
     },
     "multicursor.nvim": {
       "rev": "c574bfc1f7e63dfea3e64b8453c9f7c660127238",
@@ -67,7 +75,7 @@
       "version": "'1.0'"
     },
     "neogit": {
-      "rev": "d2e984a303db33cf8575201b6a96e29bf757bbcf",
+      "rev": "c0f10e534b0f64518a445d35833b9bc95c224224",
       "src": "https://github.com/NeogitOrg/neogit"
     },
     "neotest": {
@@ -103,7 +111,7 @@
       "src": "https://github.com/mfussenegger/nvim-lint"
     },
     "nvim-lspconfig": {
-      "rev": "e9e80b9682822afeadcc25d4aa44b574bddcf975",
+      "rev": "f8af3741eff36b4034edcf7f624e461ce3e0d055",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-nio": {
@@ -115,7 +123,7 @@
       "src": "https://github.com/anurag3301/nvim-platformio.lua"
     },
     "nvim-treesitter": {
-      "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
+      "rev": "cfd7088c943132deed5676f2f41721d2f63b40f7",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -124,7 +132,7 @@
       "src": "https://github.com/pwntester/octo.nvim"
     },
     "pi.nvim": {
-      "rev": "17684b4491835100f2b440a7874cfc0f621458b5",
+      "rev": "1b850760a754dcc793367e36f6d7f76bd5ccca62",
       "src": "https://github.com/alex35mil/pi.nvim"
     },
     "plenary.nvim": {
@@ -134,6 +142,10 @@
     "powershell.nvim": {
       "rev": "f6b7fbef6041c41bbaef10d66c092396519ef488",
       "src": "https://github.com/TheLeoP/powershell.nvim"
+    },
+    "rainbow-delimiters.nvim": {
+      "rev": "65734f76783705255d9ede8a6e4692e1572801a5",
+      "src": "https://github.com/HiPhish/rainbow-delimiters.nvim"
     },
     "rustaceanvim": {
       "rev": "df10b902a13c4dc4283370c8b1f894dee52c4c7f",

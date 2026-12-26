@@ -340,18 +340,7 @@ function M.menu()
 end
 
 function M.install()
-  Bridge.on_event(function(msg)
-    local e = msg.type == "entry_appended" and msg.entry or nil
-    if e and e.type == "custom" and e.customType == "pi-advisor-status" and type(e.data) == "table" then
-      latest = e.data
-    end
-  end)
-  Bridge.slash("advisor", "Advisor settings menu, or on, off, status, set …", function(args)
-    if args ~= "" then
-      return false -- `/advisor on`, `/advisor set …` etc. go to the extension
-    end
-    M.menu()
-  end, false)
+  -- Custom advisor extension (sunbringer/extensions/advisor.ts) handles /advisor directly.
 end
 
 M.renderers = {

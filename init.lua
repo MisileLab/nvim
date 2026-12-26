@@ -13,6 +13,13 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+-- Neovide opened from the Dock gets a short PATH without ~/.local/bin, where
+-- `uv tool install` puts commands such as debugpy-adapter.
+local local_bin = vim.fn.expand("~/.local/bin")
+if not vim.list_contains(vim.split(vim.env.PATH or "", ":"), local_bin) then
+  vim.env.PATH = (vim.env.PATH or "") .. ":" .. local_bin
+end
+
 require("options")
 require("keymaps")
 require("autocmds")
@@ -20,6 +27,7 @@ require("recording")
 require("experimental")
 require("keylog")
 require("neovide")
+require("boj")
 
 ---------------------------------------------------------------------------
 -- Project-local config. Neovim sources .nvim.lua from the cwd at step 7c,

@@ -108,14 +108,31 @@ return {
         }
       end
 
-      if vim.fn.executable("python") == 1 then
-        dap.adapters.python = {
-          type = "executable",
-          command = "python",
-          args = { "-m", "debugpy.adapter" },
-        }
+      -- Python: the adapter comes from `uv tool install debugpy`. It runs in its
+      -- own env and debugs the program with another interpreter: the active or
+      -- project env if there is one, else python3.
+      if vim.fn.executable("debugpy-adapter") == 1 then
+        dap.adapters.python = { type = "executable", command = "debugpy-adapter" }
         dap.configurations.python = {
-          { type = "python", request = "launch", name = "Launch file", program = "${file}" },
+          {
+            type = "python",
+            request = "launch",
+            name = "Launch file",
+            program = "${file}",
+            console = "integratedTerminal", -- a real terminal, so input() works
+            python = function()
+              for _, env in ipairs({
+                vim.env.VIRTUAL_ENV or "",
+                vim.env.CONDA_PREFIX or "",
+                vim.fs.root(0, ".venv") and vim.fs.root(0, ".venv") .. "/.venv" or "",
+              }) do
+                if env ~= "" and vim.fn.executable(env .. "/bin/python") == 1 then
+                  return env .. "/bin/python"
+                end
+              end
+              return vim.fn.exepath("python3")
+            end,
+          },
         }
       end
 
